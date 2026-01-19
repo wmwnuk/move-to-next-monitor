@@ -26,8 +26,10 @@ fi
 # Remember if it was maximized.
 window_horz_maxed=$(xprop -id "$window_id" _NET_WM_STATE | grep '_NET_WM_STATE_MAXIMIZED_HORZ')
 window_vert_maxed=$(xprop -id "$window_id" _NET_WM_STATE | grep '_NET_WM_STATE_MAXIMIZED_VERT')
+window_fullscreen=$(xprop -id "$window_id" _NET_WM_STATE | grep '_NET_WM_STATE_FULLSCREEN')
 
 # Un-maximize current window so that we can move it
+wmctrl -ir "$window_id" -b remove,fullscreen
 wmctrl -ir "$window_id" -b remove,maximized_vert,maximized_horz
 
 # Read window position
@@ -71,7 +73,9 @@ fi
 xdotool windowmove "$window_id" "$new_x" "$new_y"
 
 # Maximize window again, if it was before
-if [ -n "${window_horz_maxed}" ] && [ -n "${window_vert_maxed}" ]; then
+if [ -n "${window_fullscreen}" ]; then
+    wmctrl -ir "$window_id" -b add,fullscreen
+elif [ -n "${window_horz_maxed}" ] && [ -n "${window_vert_maxed}" ]; then
     wmctrl -ir "$window_id" -b add,maximized_vert,maximized_horz
 elif [ -n  "${window_horz_maxed}" ]; then
     wmctrl -ir "$window_id" -b add,maximized_horz
